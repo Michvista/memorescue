@@ -1,0 +1,62 @@
+[
+  {
+    "id": "binance",
+    "name": "Binance",
+    "domains": ["binance.com"],
+    "confirmed": true,
+    "checked_on": "2026-12-25",
+    "official_link": "https://www.binance.com/en/support/faq/detail/4d1347b4d6d44564ba44ea785703a4fd",
+    "link_label": "Binance’s page on recovering a deposit",
+    "steps": [
+      "Open the official Binance page below and find the self-service form.",
+      "Copy in the transaction hash, network, deposit address and amount from your claim file.",
+      "Submit the form, and note the date you sent it."
+    ],
+    "fee": "The network fee",
+    "waiting_time": "7 working days for a missing memo",
+    "good_to_know": "Binance sends the money back to the address it came from. It says recovery is not guaranteed."
+  },
+  {
+    "id": "kraken",
+    "name": "Kraken",
+    "domains": ["kraken.com"],
+    "confirmed": true,
+    "checked_on": "2026-12-25",
+    "official_link": "https://support.kraken.com/articles/360000184543",
+    "link_label": "Kraken’s page on missing memos",
+    "steps": [
+      "Open the official Kraken page below and start a chat with the help bot.",
+      "Say that you made a Stellar deposit without a memo.",
+      "Paste the payment details from your claim file when you are asked for them."
+    ],
+    "fee": null,
+    "waiting_time": null,
+    "good_to_know": "Kraken says a deposit without a memo may be delayed, and sometimes cannot be recovered."
+  },
+  {
+    "id": "coinbase",
+    "name": "Coinbase",
+    "domains": ["coinbase.com"],
+    "confirmed": false,
+    "checked_on": null,
+    "official_link": "https://help.coinbase.com",
+    "link_label": "Coinbase Help",
+    "steps": [],
+    "fee": null,
+    "waiting_time": null,
+    "good_to_know": null
+  },
+  {
+    "id": "bybit",
+    "name": "Bybit",
+    "domains": ["bybit.com"],
+    "confirmed": false,
+    "checked_on": null,
+    "official_link": "https://www.bybit.com/en/help-center",
+    "link_label": "Bybit Help Center",
+    "steps": [],
+    "fee": null,
+    "waiting_time": null,
+    "good_to_know": null
+  }
+]
