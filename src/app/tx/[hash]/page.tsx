@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Outage } from "@/components/Outage";
-import { Comb } from "@/components/Comb";
 import { PaymentAnswer } from "@/components/PaymentAnswer";
-import { Sheet } from "@/components/Sheet";
+import { Page } from "@/components/Page";
+import { Panel } from "@/components/Panel";
 import { formatDateTime } from "@/lib/format";
 import { lookUpTransaction } from "@/lib/lookup";
 import { parseTransactionHash } from "@/lib/lookup/parse";
@@ -54,7 +54,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ ha
     case "checked": {
       const several = result.payments.length > 1;
       return (
-        <Sheet copy="pink">
+        <Page>
           <CheckAnother />
           {several && (
             <h1 className="several">This transaction holds {result.payments.length} payments</h1>
@@ -67,7 +67,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ ha
               headingLevel={several ? "h2" : "h1"}
             />
           ))}
-        </Sheet>
+        </Page>
       );
     }
   }
@@ -83,22 +83,20 @@ function Plain({
   children: React.ReactNode;
 }) {
   return (
-    <Sheet copy="pink">
+    <Page>
       <CheckAnother />
-      <div className="answer">
-        <h1>{title}</h1>
-        <p className="lede">{children}</p>
-        <div className="asked">
-          <p>You asked about</p>
-          <Comb value={hash} wide />
-        </div>
-      </div>
-    </Sheet>
+      <Panel title={title} label={{ kind: "none" }} wide>
+        <p>{children}</p>
+        <p>
+          You asked about <code translate="no">{hash}</code>
+        </p>
+      </Panel>
+    </Page>
   );
 }
 
 const CheckAnother = () => (
-  <p>
+  <p className="back">
     <Link href="/">Check another payment</Link>
   </p>
 );

@@ -1,6 +1,5 @@
 import { claimAsText, type SealedClaimFile } from "@/lib/claim/file";
 import { formatAmount, formatDateTime } from "@/lib/format";
-import { Comb } from "./Comb";
 import { CopyButton } from "./CopyButton";
 
 function download({ text, file }: SealedClaimFile) {
@@ -42,13 +41,13 @@ export function ClaimSheet({ sealed, onEdit }: { sealed: SealedClaimFile; onEdit
   ];
 
   return (
-    <section className="claim-file" aria-labelledby="sheet-title">
+    <section className="card claim-file" aria-labelledby="sheet-title">
       <h2 id="sheet-title">Stellar deposit to {exchange} without a memo</h2>
       <dl className="claim-file__rows">
         {rows.map(({ label, value, copy, code }) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd>{code ? <Comb value={value} wide={label === "Transaction hash"} /> : value}</dd>
+            <dd>{code ? <code translate="no">{value}</code> : value}</dd>
             <CopyButton text={copy ?? value} what={label} />
           </div>
         ))}
@@ -62,7 +61,7 @@ export function ClaimSheet({ sealed, onEdit }: { sealed: SealedClaimFile; onEdit
           Change details
         </button>
       </div>
-      <div className="claim-file__save no-print">
+      <div className="no-print">
         <button type="button" className="button" onClick={() => download(sealed)}>
           Save the claim file
         </button>
@@ -70,7 +69,7 @@ export function ClaimSheet({ sealed, onEdit }: { sealed: SealedClaimFile; onEdit
           Keep this file. If you sign below, only its fingerprint is recorded, and we have no copy.
         </p>
       </div>
-      <p className="claim-file__hash">
+      <p className="hint">
         File fingerprint (SHA-256) <code>{sealed.hash}</code>
       </p>
     </section>

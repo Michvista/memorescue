@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Atkinson_Hyperlegible_Mono } from "next/font/google";
+import { Figtree, Atkinson_Hyperlegible_Mono } from "next/font/google";
 import "./globals.css";
 
-const sans = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-sans" });
+const sans = Figtree({ subsets: ["latin"], variable: "--font-sans" });
 // Keeps 0/O and 1/l/I apart: people here compare addresses by eye.
 const mono = Atkinson_Hyperlegible_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     "Sent crypto to an exchange without the memo? Paste the Stellar transaction and get what you need to ask for it back.",
 };
 
-export const viewport: Viewport = { themeColor: "#ffafc5" };
+export const viewport: Viewport = { themeColor: "#ff7a3d" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

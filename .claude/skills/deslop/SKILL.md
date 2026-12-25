@@ -28,9 +28,10 @@ Review the diff against `main`. Fix what you find, keep behaviour the same, then
 
 ## UI
 
-- The app is a three-part carbon form: pink for the payment, yellow for the claim, white for the
-  exchange. One violet ink. Red pen only marks what is wrong.
-- Hashes and addresses go in `Comb` boxes. No rounded corners, shadows or cards.
+- A payment is a parcel, and the memo is its label. `Parcel` shows the state on every screen: blank,
+  memo, signed, refused, or no parcel at all.
+- Panel colour follows the state: orange for a missing memo, green for a memo or signature, dark for
+  danger, plain when there is nothing to show. Details go in white cards beside it.
 - No gradients, glass, glow, card grids, uppercase labels above headings, or decorative icons.
 - Colours, sizes and fonts come from the variables in `globals.css`.
 - Check 375px and 1280px, keyboard focus, and reduced motion.

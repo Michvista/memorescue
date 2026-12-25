@@ -1,17 +1,23 @@
 [
   {
     "hash": "bfad3e276269ea5e04df4b1d2584439ca08c47fb8d6abdf0889133f135762ed4",
-    "amount": "9,443.6 USDC",
-    "story": "Reached Binance with no memo"
+    "title": "9,443.6 USDC to Binance",
+    "story": "Arrived with no memo",
+    "memo": null,
+    "arrived": true
   },
   {
     "hash": "e0334cbb214f50ca14b648c2006b9671709a98b27750dca83ea9a886be80e596",
-    "amount": "98,304.4 XLM",
-    "story": "Reached Bybit with a memo"
+    "title": "98,304.4 XLM to Bybit",
+    "story": "Arrived with its memo",
+    "memo": "11016481",
+    "arrived": true
   },
   {
     "hash": "24e45a6e5d2d484be7d90c00d5409e6ffe745486ff61aca3dd3a18bc64272b0d",
-    "amount": "Nothing",
-    "story": "A payment that failed"
+    "title": "A payment that failed",
+    "story": "Never left the wallet",
+    "memo": null,
+    "arrived": false
   }
 ]

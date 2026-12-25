@@ -1,8 +1,15 @@
+import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import { findGuide } from "@/lib/exchanges";
 import type { DirectoryEntry } from "@/lib/stellar/directory";
 
-export function ExchangeSteps({ recipient }: { recipient: DirectoryEntry }) {
+export function ExchangeSteps({
+  recipient,
+  claimHref,
+}: {
+  recipient: DirectoryEntry;
+  claimHref: string;
+}) {
   const guide = findGuide(recipient.domain);
   const name = guide?.name ?? recipient.name;
 
@@ -10,16 +17,10 @@ export function ExchangeSteps({ recipient }: { recipient: DirectoryEntry }) {
     return (
       <>
         <p>
-          We have not confirmed {name}’s steps for a missing memo, so we will not guess them.
-          Contact {name}’s official support and give them the details in your claim file.
+          We have not confirmed {name}’s steps for a missing memo, so we will not guess them. Make
+          your claim file, then give its details to {name}’s official support.
         </p>
-        {guide ? (
-          <p>
-            <a href={guide.official_link} rel="noreferrer">
-              Open {guide.link_label}
-            </a>
-          </p>
-        ) : (
+        {!guide && (
           <p>
             Open {name} the way you normally do, from its app or by typing its address yourself. Do
             not use links from search ads or messages.
@@ -32,11 +33,14 @@ export function ExchangeSteps({ recipient }: { recipient: DirectoryEntry }) {
   return (
     <>
       <ol className="steps">
+        <li>
+          <Link href={claimHref}>Make your claim file</Link>.
+        </li>
         {guide.steps.map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ol>
-      <dl className="facts">
+      <dl className="rows">
         <div>
           <dt>Fee</dt>
           <dd>{guide.fee ?? "Not confirmed"}</dd>
@@ -53,11 +57,6 @@ export function ExchangeSteps({ recipient }: { recipient: DirectoryEntry }) {
         )}
       </dl>
       {guide.good_to_know && <p>{guide.good_to_know}</p>}
-      <p>
-        <a href={guide.official_link} rel="noreferrer">
-          Open {guide.link_label}
-        </a>
-      </p>
     </>
   );
 }

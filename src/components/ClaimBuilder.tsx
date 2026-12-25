@@ -8,10 +8,9 @@ import {
   type SealedClaimFile,
 } from "@/lib/claim/file";
 import { ClaimSheet } from "./ClaimSheet";
+import { Panel } from "./Panel";
+import type { ParcelLabel } from "./Parcel";
 import { SignClaim } from "./SignClaim";
-
-/** Stellar’s limit for a text memo. A numeric memo is always shorter. */
-const MAX_MEMO_LENGTH = 28;
 
 export function ClaimBuilder({ subject, canSign }: { subject: ClaimSubject; canSign: boolean }) {
   const [details, setDetails] = useState<ClaimantDetails>({
@@ -31,29 +30,37 @@ export function ClaimBuilder({ subject, canSign }: { subject: ClaimSubject; canS
       setDetails({ ...details, [name]: event.target.value }),
   });
 
+  // The memo is written on the parcel as it is typed.
+  const memo = details.correctMemo.trim();
+  const label: ParcelLabel = memo ? { kind: "memo", value: memo } : { kind: "blank" };
+
   if (sealed) {
     return (
-      <div className="answer">
-        <h1 className="no-print">Now give this to {exchangeName}.</h1>
-        <p className="lede no-print">
-          Copy the details into {exchangeName}’s form or chat, or print this page. Nothing here has
-          been sent to anyone.
-        </p>
-        <ClaimSheet sealed={sealed} onEdit={() => setSealed(null)} />
-        <SignClaim subject={subject} packHash={sealed.hash} canSign={canSign} />
+      <div className="split">
+        <Panel title={`Now give this to ${exchangeName}`} label={label}>
+          <p>
+            Copy the details into {exchangeName}’s form or chat, or print this page. Nothing here
+            has been sent to anyone.
+          </p>
+        </Panel>
+        <div className="stack">
+          <ClaimSheet sealed={sealed} onEdit={() => setSealed(null)} />
+          <SignClaim subject={subject} packHash={sealed.hash} canSign={canSign} />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="answer">
-      <h1>Fill in what only you know.</h1>
-      <p className="lede">
-        The payment is filled in already. Everything here is optional, and none of it leaves this
-        device.
-      </p>
+    <div className="split">
+      <Panel title="Fill in what only you know" label={label}>
+        <p>
+          We already have the payment. Everything here is optional, and none of it leaves this
+          device.
+        </p>
+      </Panel>
       <form
-        className="details"
+        className="card details"
         method="post"
         onSubmit={async (event) => {
           event.preventDefault();
@@ -70,15 +77,7 @@ export function ClaimBuilder({ subject, canSign }: { subject: ClaimSubject; canS
         </div>
         <div>
           <label htmlFor="correctMemo">The memo you should have used</label>
-          <div className="comb-box">
-            <input
-              {...field("correctMemo")}
-              className="comb comb--memo"
-              maxLength={MAX_MEMO_LENGTH}
-              spellCheck={false}
-              aria-describedby="memo-hint"
-            />
-          </div>
+          <input {...field("correctMemo")} spellCheck={false} aria-describedby="memo-hint" />
           <p id="memo-hint" className="hint">
             {exchangeName} shows it on your Stellar deposit page, next to the address.
           </p>

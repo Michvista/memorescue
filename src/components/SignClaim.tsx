@@ -96,7 +96,7 @@ export function SignClaim({
   if (step.name === "done") {
     return (
       <Section>
-        <div role="status">
+        <div role="status" className="stack">
           <p>
             <strong>Claim recorded.</strong> Send this page’s link to {subject.exchangeName} with
             your claim file. It shows that the wallet that sent the payment made the claim.
@@ -147,9 +147,9 @@ export function SignClaim({
 
 function Section({ children }: { children: React.ReactNode }) {
   return (
-    <section className="todo sign no-print" aria-labelledby="sign-title">
+    <section className="card sign no-print" aria-labelledby="sign-title">
       <h2 id="sign-title">Prove the payment was yours</h2>
-      <div className="todo__body">{children}</div>
+      {children}
     </section>
   );
 }

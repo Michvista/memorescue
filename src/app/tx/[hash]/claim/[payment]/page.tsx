@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ClaimBuilder } from "@/components/ClaimBuilder";
 import { Outage } from "@/components/Outage";
-import { Sheet } from "@/components/Sheet";
+import { Page } from "@/components/Page";
 import { findGuide } from "@/lib/exchanges";
 import { lookUpTransaction } from "@/lib/lookup";
 import { parseTransactionHash } from "@/lib/lookup/parse";
@@ -38,8 +38,8 @@ export default async function ClaimBuilderPage({
   const exchangeName = findGuide(payment.recipient.domain)?.name ?? payment.recipient.name;
 
   return (
-    <Sheet copy="yellow">
-      <p className="no-print">
+    <Page>
+      <p className="back no-print">
         <Link href={`/tx/${hash}`}>Back to the payment</Link>
       </p>
       <ClaimBuilder
@@ -59,6 +59,6 @@ export default async function ClaimBuilderPage({
         }}
         canSign={!payment.sentFromExchange && payment.from.startsWith("G")}
       />
-    </Sheet>
+    </Page>
   );
 }

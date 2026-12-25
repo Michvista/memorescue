@@ -1,16 +1,19 @@
 import Link from "next/link";
+import { formatAmount } from "@/lib/format";
 import { findGuide } from "@/lib/exchanges";
 import type { CheckedPayment, LookupResult } from "@/lib/lookup/types";
 import { isDepositAddress, isFlagged } from "@/lib/stellar/directory";
 import { ExchangeSteps } from "./ExchangeSteps";
-import { Slip } from "./Slip";
+import { Panel } from "./Panel";
+import type { ParcelLabel } from "./Parcel";
+import { PaymentCard } from "./PaymentCard";
 
 type Checked = Extract<LookupResult, { status: "checked" }>;
 
 export function PaymentAnswer({
   result,
   payment,
-  headingLevel: Heading,
+  headingLevel,
 }: {
   result: Checked;
   payment: CheckedPayment;
@@ -18,36 +21,43 @@ export function PaymentAnswer({
 }) {
   const { recipient, verdict } = payment;
   const missing = verdict === "missing_memo";
+  const guide = findGuide(recipient?.domain);
+  const claimHref = `/tx/${result.hash}/claim/${payment.index}`;
+  const contactRecipient = missing && !payment.sentFromExchange && result.network === "public";
 
   return (
-    <article className="answer">
-      <Heading>{headline(payment)}</Heading>
-      <p className="lede">{explanation(payment)}</p>
-      <Slip
-        recipientName={recipient?.name ?? null}
-        to={payment.to}
-        from={payment.from}
-        amount={payment.amount}
-        assetCode={payment.assetCode}
-        assetIssuer={payment.assetIssuer}
-        createdAt={result.createdAt}
-        memo={result.memo}
-        muxedId={payment.muxedId}
-        network={result.network}
-        memoNeeded={missing}
-      />
-      {missing && recipient && !isDepositAddress(recipient) && (
-        <p>
-          The public directory does not list this as an address {nameOf(payment)} gives to
-          customers. Check that it matches the one on your deposit page.
-        </p>
-      )}
-      {missing && recipient && (
-        <section className="todo">
-          <h2>
-            {payment.sentFromExchange ? "Start with the exchange you sent from" : "What to do now"}
-          </h2>
-          <div className="todo__body">
+    <article className="split">
+      <Panel
+        title={headline(payment)}
+        label={parcelLabel(result, payment)}
+        tone={isFlagged(recipient) ? "dark" : undefined}
+        headingLevel={headingLevel}
+      >
+        <p>{explanation(payment)}</p>
+        {missing && (
+          <Link className="button" href={claimHref}>
+            Make your claim file
+          </Link>
+        )}
+      </Panel>
+      <div className="stack">
+        <PaymentCard
+          payment={payment}
+          memo={result.memo}
+          createdAt={result.createdAt}
+          network={result.network}
+        />
+        {missing && recipient && (
+          <section className="card">
+            <h2>
+              {payment.sentFromExchange ? "Start with the exchange you sent from" : "Ask for it"}
+            </h2>
+            {!isDepositAddress(recipient) && (
+              <p>
+                The public directory does not list this as an address {nameOf(payment)} gives to
+                customers. Check that it matches the one on your deposit page.
+              </p>
+            )}
             {payment.sentFromExchange ? (
               <SentFromExchange recipientName={nameOf(payment)} />
             ) : result.network === "testnet" ? (
@@ -56,22 +66,30 @@ export function PaymentAnswer({
                 try the claim.
               </p>
             ) : (
-              <ExchangeSteps recipient={recipient} />
+              <ExchangeSteps recipient={recipient} claimHref={claimHref} />
             )}
-          </div>
-        </section>
-      )}
-      {missing && (
-        <Link className="next-copy" href={`/tx/${result.hash}/claim/${payment.index}`}>
-          <span className="next-copy__title">Make your claim file</span>
-          <span>
-            Every detail an exchange asks for, ready to copy, print or save. What you type stays on
-            your device.
-          </span>
-        </Link>
-      )}
+            {contactRecipient && guide && (
+              <div className="actions">
+                <a className="button button--quiet" href={guide.official_link} rel="noreferrer">
+                  Open {guide.link_label}
+                </a>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
     </article>
   );
+}
+
+function parcelLabel(
+  { memo }: Checked,
+  { verdict, recipient, muxedId }: CheckedPayment,
+): ParcelLabel {
+  if (isFlagged(recipient)) return { kind: "refused" };
+  const value = memo?.value ?? muxedId;
+  if (value) return { kind: "memo", value };
+  return { kind: verdict === "missing_memo" ? "blank" : "none" };
 }
 
 /** "Binance", not the directory's "Binance Deposits". */
@@ -82,9 +100,11 @@ function headline(payment: CheckedPayment): string {
   const { verdict, recipient } = payment;
   switch (verdict) {
     case "missing_memo":
-      return `${nameOf(payment)} has your money. It may not know it’s yours.`;
+      return payment.amount === null
+        ? `${nameOf(payment)} has your money`
+        : `${nameOf(payment)} has your ${formatAmount(payment.amount)} ${payment.assetCode}`;
     case "memo_present":
-      return "The memo is there. Check that it matches.";
+      return "This one has its memo";
     case "internal_transfer":
       return `This is ${nameOf(payment)} moving its own money`;
     case "unknown_address":
@@ -99,7 +119,7 @@ function explanation(payment: CheckedPayment): string {
   const name = nameOf(payment);
   switch (verdict) {
     case "missing_memo":
-      return `The payment went through, but the memo is missing. ${name} uses one address for many customers, and the memo is how it tells them apart.`;
+      return `There was no memo on it, so ${name} may not know it’s yours.`;
     case "memo_present":
       return `Compare it with the memo ${name} gave you, character by character. If they are the same and your balance has not changed, contact ${name} with the transaction hash.`;
     case "internal_transfer":
