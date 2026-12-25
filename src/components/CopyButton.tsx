@@ -4,7 +4,15 @@ import { useState } from "react";
 
 const SHOWN_FOR_MS = 2_000;
 
-export function CopyButton({ text, label = "Copy", what }: { text: string; label?: string; what?: string }) {
+export function CopyButton({
+  text,
+  label = "Copy",
+  what,
+}: {
+  text: string;
+  label?: string;
+  what?: string;
+}) {
   const [state, setState] = useState<"idle" | "copied" | "blocked">("idle");
 
   async function copy() {

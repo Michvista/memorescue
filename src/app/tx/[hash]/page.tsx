@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Outage } from "@/components/Outage";
+import { Comb } from "@/components/Comb";
 import { PaymentAnswer } from "@/components/PaymentAnswer";
+import { Sheet } from "@/components/Sheet";
 import { formatDateTime } from "@/lib/format";
 import { lookUpTransaction } from "@/lib/lookup";
 import { parseTransactionHash } from "@/lib/lookup/parse";
@@ -52,7 +54,8 @@ export default async function TransactionPage({ params }: { params: Promise<{ ha
     case "checked": {
       const several = result.payments.length > 1;
       return (
-        <>
+        <Sheet copy="pink">
+          <CheckAnother />
           {several && (
             <h1 className="several">This transaction holds {result.payments.length} payments</h1>
           )}
@@ -64,8 +67,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ ha
               headingLevel={several ? "h2" : "h1"}
             />
           ))}
-          <CheckAnother />
-        </>
+        </Sheet>
       );
     }
   }
@@ -81,21 +83,22 @@ function Plain({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <Sheet copy="pink">
+      <CheckAnother />
       <div className="answer">
         <h1>{title}</h1>
         <p className="lede">{children}</p>
-        <p>
-          You asked about <code>{hash}</code>
-        </p>
+        <div className="asked">
+          <p>You asked about</p>
+          <Comb value={hash} wide />
+        </div>
       </div>
-      <CheckAnother />
-    </>
+    </Sheet>
   );
 }
 
 const CheckAnother = () => (
-  <p className="check-another">
+  <p>
     <Link href="/">Check another payment</Link>
   </p>
 );

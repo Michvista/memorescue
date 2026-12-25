@@ -10,6 +10,9 @@ import {
 import { ClaimSheet } from "./ClaimSheet";
 import { SignClaim } from "./SignClaim";
 
+/** Stellar’s limit for a text memo. A numeric memo is always shorter. */
+const MAX_MEMO_LENGTH = 28;
+
 export function ClaimBuilder({ subject, canSign }: { subject: ClaimSubject; canSign: boolean }) {
   const [details, setDetails] = useState<ClaimantDetails>({
     account: "",
@@ -31,7 +34,7 @@ export function ClaimBuilder({ subject, canSign }: { subject: ClaimSubject; canS
   if (sealed) {
     return (
       <div className="answer">
-        <h1 className="no-print">Your claim file is ready</h1>
+        <h1 className="no-print">Now give this to {exchangeName}.</h1>
         <p className="lede no-print">
           Copy the details into {exchangeName}’s form or chat, or print this page. Nothing here has
           been sent to anyone.
@@ -44,10 +47,10 @@ export function ClaimBuilder({ subject, canSign }: { subject: ClaimSubject; canS
 
   return (
     <div className="answer">
-      <h1>Make your claim file</h1>
+      <h1>Fill in what only you know.</h1>
       <p className="lede">
-        We fill in the payment. Add what only you know. All of it is optional, and none of it leaves
-        this device.
+        The payment is filled in already. Everything here is optional, and none of it leaves this
+        device.
       </p>
       <form
         className="details"
@@ -67,7 +70,15 @@ export function ClaimBuilder({ subject, canSign }: { subject: ClaimSubject; canS
         </div>
         <div>
           <label htmlFor="correctMemo">The memo you should have used</label>
-          <input {...field("correctMemo")} spellCheck={false} aria-describedby="memo-hint" />
+          <div className="comb-box">
+            <input
+              {...field("correctMemo")}
+              className="comb comb--memo"
+              maxLength={MAX_MEMO_LENGTH}
+              spellCheck={false}
+              aria-describedby="memo-hint"
+            />
+          </div>
           <p id="memo-hint" className="hint">
             {exchangeName} shows it on your Stellar deposit page, next to the address.
           </p>

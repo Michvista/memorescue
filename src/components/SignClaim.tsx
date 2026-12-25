@@ -4,7 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { FRIENDBOT_URL } from "@/config";
 import type { ClaimSubject } from "@/lib/claim/file";
-import { connectWallet, requireTestNetwork, signForTestNetwork, WalletError } from "@/lib/claim/wallet";
+import {
+  connectWallet,
+  requireTestNetwork,
+  signForTestNetwork,
+  WalletError,
+} from "@/lib/claim/wallet";
 import { shorten } from "@/lib/format";
 import { CopyButton } from "./CopyButton";
 
@@ -142,9 +147,9 @@ export function SignClaim({
 
 function Section({ children }: { children: React.ReactNode }) {
   return (
-    <section className="sign no-print" aria-labelledby="sign-title">
+    <section className="todo sign no-print" aria-labelledby="sign-title">
       <h2 id="sign-title">Prove the payment was yours</h2>
-      {children}
+      <div className="todo__body">{children}</div>
     </section>
   );
 }
@@ -175,6 +180,7 @@ async function explain(error: unknown): Promise<Step> {
   console.error(error);
   return {
     name: "ready",
-    problem: "The test network did not accept the claim. Nothing was recorded. Try again in a minute.",
+    problem:
+      "The test network did not accept the claim. Nothing was recorded. Try again in a minute.",
   };
 }

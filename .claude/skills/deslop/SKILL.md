@@ -28,7 +28,9 @@ Review the diff against `main`. Fix what you find, keep behaviour the same, then
 
 ## UI
 
-- One loud thing per screen. Here it is the blank memo box. Everything else stays quiet.
+- The app is a three-part carbon form: pink for the payment, yellow for the claim, white for the
+  exchange. One violet ink. Red pen only marks what is wrong.
+- Hashes and addresses go in `Comb` boxes. No rounded corners, shadows or cards.
 - No gradients, glass, glow, card grids, uppercase labels above headings, or decorative icons.
 - Colours, sizes and fonts come from the variables in `globals.css`.
 - Check 375px and 1280px, keyboard focus, and reduced motion.

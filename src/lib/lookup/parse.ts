@@ -5,17 +5,25 @@ export function parseTransactionHash(input: string): string | null {
   return input.match(HASH)?.[0].toLowerCase() ?? null;
 }
 
+const isSecretKey = (text: string) => /^S[A-Z2-7]{55}$/.test(text);
+const isRecoveryPhrase = (text: string) => /^([a-z]+\s+){11,}[a-z]+$/i.test(text);
+
+export function looksSecret(input: string): boolean {
+  const text = input.trim();
+  return isSecretKey(text) || isRecoveryPhrase(text);
+}
+
 /** Explains what was pasted, when it is something people commonly mix up. */
 export function explainBadInput(input: string): string {
   const text = input.trim();
   if (!text) return "Paste a transaction hash first.";
-  if (/^S[A-Z2-7]{55}$/.test(text)) {
+  if (isSecretKey(text)) {
     return "That looks like a secret key. Never paste it into any website. If you have pasted it anywhere, move your money to a new wallet.";
   }
   if (/^[GM][A-Z2-7]{55,}$/.test(text)) {
     return "That is a wallet address. We need the transaction hash, which your wallet shows in the payment’s details.";
   }
-  if (text.split(/\s+/).length >= 12) {
+  if (isRecoveryPhrase(text)) {
     return "That looks like a recovery phrase. Never paste it into any website. If you have pasted it anywhere, move your money to a new wallet.";
   }
   if (/^0x/i.test(text)) {

@@ -38,36 +38,37 @@ export function PaymentAnswer({
       />
       {missing && recipient && !isDepositAddress(recipient) && (
         <p>
-          The public directory does not list this as an address {nameOf(payment)} gives to customers.
-          Check that it matches the one on your deposit page.
+          The public directory does not list this as an address {nameOf(payment)} gives to
+          customers. Check that it matches the one on your deposit page.
         </p>
       )}
       {missing && recipient && (
-        <div className="answer__next">
-          <section>
-            <h2>{payment.sentFromExchange ? "Start with the exchange you sent from" : "What to do"}</h2>
+        <section className="todo">
+          <h2>
+            {payment.sentFromExchange ? "Start with the exchange you sent from" : "What to do now"}
+          </h2>
+          <div className="todo__body">
             {payment.sentFromExchange ? (
               <SentFromExchange recipientName={nameOf(payment)} />
             ) : result.network === "testnet" ? (
               <p>
                 This is a practice payment, so there is no real exchange to contact. You can still
-                make a claim file and sign it.
+                try the claim.
               </p>
             ) : (
               <ExchangeSteps recipient={recipient} />
             )}
-          </section>
-          <section>
-            <h2>Your claim file</h2>
-            <p>
-              It holds the details an exchange asks for, ready to copy, print or save. What you type
-              stays on your device.
-            </p>
-            <Link className="button" href={`/tx/${result.hash}/claim/${payment.index}`}>
-              Make a claim file
-            </Link>
-          </section>
-        </div>
+          </div>
+        </section>
+      )}
+      {missing && (
+        <Link className="next-copy" href={`/tx/${result.hash}/claim/${payment.index}`}>
+          <span className="next-copy__title">Make your claim file</span>
+          <span>
+            Every detail an exchange asks for, ready to copy, print or save. What you type stays on
+            your device.
+          </span>
+        </Link>
       )}
     </article>
   );
@@ -78,14 +79,12 @@ const nameOf = ({ recipient }: CheckedPayment) =>
   findGuide(recipient?.domain)?.name ?? recipient?.name ?? "The recipient";
 
 function headline(payment: CheckedPayment): string {
-  const { verdict, recipient, amount } = payment;
+  const { verdict, recipient } = payment;
   switch (verdict) {
     case "missing_memo":
-      return amount === null
-        ? "Your payment arrived, but the memo is missing"
-        : "Your money arrived, but the memo is missing";
+      return `${nameOf(payment)} has your money. It may not know it’s yours.`;
     case "memo_present":
-      return "The memo is there";
+      return "The memo is there. Check that it matches.";
     case "internal_transfer":
       return `This is ${nameOf(payment)} moving its own money`;
     case "unknown_address":
@@ -100,9 +99,9 @@ function explanation(payment: CheckedPayment): string {
   const name = nameOf(payment);
   switch (verdict) {
     case "missing_memo":
-      return `${name} received this payment, but without a memo it may not know that it is yours.`;
+      return `The payment went through, but the memo is missing. ${name} uses one address for many customers, and the memo is how it tells them apart.`;
     case "memo_present":
-      return `Check that it matches the memo ${name} gave you, character for character. If it matches and your balance has not changed, contact ${name} with the transaction hash.`;
+      return `Compare it with the memo ${name} gave you, character by character. If they are the same and your balance has not changed, contact ${name} with the transaction hash.`;
     case "internal_transfer":
       return "The same exchange owns both addresses, so this is not a customer’s deposit and needs no memo. If you are looking for your own payment, copy the hash from your wallet’s history instead.";
     case "unknown_address":

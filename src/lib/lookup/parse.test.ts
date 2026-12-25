@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { explainBadInput, parseTransactionHash } from "./parse";
+import { explainBadInput, looksSecret, parseTransactionHash } from "./parse";
 
 const hash = "3f".repeat(32);
 
@@ -16,6 +16,13 @@ describe("parseTransactionHash", () => {
     ["an address", `G${"A".repeat(55)}`],
     ["nothing", ""],
   ])("rejects %s", (_, input) => expect(parseTransactionHash(input)).toBeNull());
+});
+
+test("looksSecret catches keys and phrases, not hashes or addresses", () => {
+  expect(looksSecret(` S${"A".repeat(55)} `)).toBe(true);
+  expect(looksSecret("one two three four five six seven eight nine ten eleven twelve")).toBe(true);
+  expect(looksSecret(hash)).toBe(false);
+  expect(looksSecret(`G${"A".repeat(55)}`)).toBe(false);
 });
 
 describe("explainBadInput", () => {
