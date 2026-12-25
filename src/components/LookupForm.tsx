@@ -52,7 +52,7 @@ export function LookupForm() {
           aria-describedby={error ? "transaction-error" : "transaction-hint"}
           onChange={(event) => change(event.target.value)}
         />
-        <button className="button" disabled={pending}>
+        <button className="button button--go" disabled={pending}>
           {pending ? "Looking…" : "Find it"}
         </button>
       </div>

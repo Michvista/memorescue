@@ -86,7 +86,7 @@ export function ClaimBuilder({ subject, canSign }: { subject: ClaimSubject; canS
           <label htmlFor="note">Anything else that helps</label>
           <textarea {...field("note")} rows={3} />
         </div>
-        <button className="button">Make the file</button>
+        <button className="button button--go">Make the file</button>
       </form>
     </div>
   );

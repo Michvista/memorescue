@@ -32,6 +32,9 @@ Review the diff against `main`. Fix what you find, keep behaviour the same, then
   memo, signed, refused, or no parcel at all.
 - Panel colour follows the state: orange for a missing memo, green for a memo or signature, dark for
   danger, plain when there is nothing to show. Details go in white cards beside it.
-- No gradients, glass, glow, card grids, uppercase labels above headings, or decorative icons.
+- No gradients, glass, glow, uppercase labels above headings, or decorative icons.
+- Motion tells the parcel story: it drops in, the label thumps when it changes, a tick draws
+  itself. Every animation sits inside `prefers-reduced-motion: no-preference`, and the page must
+  be complete with all of it switched off.
 - Colours, sizes and fonts come from the variables in `globals.css`.
 - Check 375px and 1280px, keyboard focus, and reduced motion.

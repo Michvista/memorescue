@@ -26,7 +26,7 @@ export function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className={`panel panel--${tone}${wide ? " panel--wide" : ""} no-print`}>
+    <section className={`panel rise panel--${tone}${wide ? " panel--wide" : ""} no-print`}>
       <div className="panel__words">
         <Heading>{title}</Heading>
         {children}

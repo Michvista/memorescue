@@ -26,9 +26,13 @@ export function CopyButton({
   }
 
   return (
-    <button type="button" className="button button--quiet no-print" onClick={copy}>
+    <button
+      type="button"
+      className={`button button--quiet no-print${state === "copied" ? " is-copied" : ""}`}
+      onClick={copy}
+    >
       <span aria-live="polite">
-        {state === "copied" ? "Copied" : state === "blocked" ? "Select and copy it" : label}
+        {state === "copied" ? "Copied ✓" : state === "blocked" ? "Select and copy it" : label}
       </span>
       {what && <span className="visually-hidden"> {what}</span>}
     </button>

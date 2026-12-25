@@ -35,7 +35,7 @@ export function PaymentAnswer({
       >
         <p>{explanation(payment)}</p>
         {missing && (
-          <Link className="button" href={claimHref}>
+          <Link className="button button--go" href={claimHref}>
             Make your claim file
           </Link>
         )}
