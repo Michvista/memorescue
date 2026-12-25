@@ -1,6 +1,7 @@
 import type { Network } from "@/config";
 import {
   isExchange,
+  isSameExchange,
   lookUpAddress,
   needsMemo,
   type DirectoryEntry,
@@ -11,12 +12,14 @@ import type { CheckedPayment, LookupResult, Memo, Payment, PaymentVerdict } from
 
 export type * from "./types";
 
-export function judge(
+function judge(
   payment: Payment,
   memo: Memo | null,
   recipient: DirectoryEntry | null,
+  sender: DirectoryEntry | null,
 ): PaymentVerdict {
   if (!needsMemo(recipient)) return "unknown_address";
+  if (isSameExchange(sender, recipient)) return "internal_transfer";
   return memo || payment.muxedId ? "memo_present" : "missing_memo";
 }
 
@@ -53,20 +56,22 @@ export async function lookUpTransaction(hash: string): Promise<LookupResult> {
 
   const memo = readMemo(tx);
   const recipients = await lookUpAll(network, payments.map((p) => p.to));
-  const judged = payments.map((payment) => {
+  const toExchanges = payments.filter((p) => needsMemo(recipients.get(p.to) ?? null));
+
+  // Who sent it only matters when the money went to an exchange.
+  const senders = await lookUpAll(network, toExchanges.map((p) => p.from));
+
+  const shown = toExchanges.length > 0 ? toExchanges : payments;
+  const checked: CheckedPayment[] = shown.map((payment) => {
     const recipient = recipients.get(payment.to) ?? null;
-    return { ...payment, recipient, verdict: judge(payment, memo, recipient) };
+    const sender = senders.get(payment.from) ?? null;
+    return {
+      ...payment,
+      recipient,
+      verdict: judge(payment, memo, recipient, sender),
+      sentFromExchange: isExchange(sender),
+    };
   });
-
-  const relevant = judged.filter((p) => p.verdict !== "unknown_address");
-  const shown = relevant.length > 0 ? relevant : judged;
-
-  // Who sent it only matters once we know there is something to claim.
-  const senders = await lookUpAll(network, relevant.map((p) => p.from));
-  const checked: CheckedPayment[] = shown.map((payment) => ({
-    ...payment,
-    sentFromExchange: isExchange(senders.get(payment.from) ?? null),
-  }));
 
   return { status: "checked", ...base, memo, payments: checked };
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { findGuide } from "@/lib/exchanges";
 import type { CheckedPayment, LookupResult } from "@/lib/lookup/types";
-import { isFlagged } from "@/lib/stellar/directory";
+import { isDepositAddress, isFlagged } from "@/lib/stellar/directory";
 import { ExchangeSteps } from "./ExchangeSteps";
 import { Slip } from "./Slip";
 
@@ -33,14 +34,20 @@ export function PaymentAnswer({
         memo={result.memo}
         muxedId={payment.muxedId}
         network={result.network}
-        memoNeeded={verdict !== "unknown_address"}
+        memoNeeded={missing}
       />
+      {missing && recipient && !isDepositAddress(recipient) && (
+        <p>
+          The public directory does not list this as an address {nameOf(payment)} gives to customers.
+          Check that it matches the one on your deposit page.
+        </p>
+      )}
       {missing && recipient && (
         <div className="answer__next">
           <section>
             <h2>{payment.sentFromExchange ? "Start with the exchange you sent from" : "What to do"}</h2>
             {payment.sentFromExchange ? (
-              <SentFromExchange recipientName={recipient.name} />
+              <SentFromExchange recipientName={nameOf(payment)} />
             ) : result.network === "testnet" ? (
               <p>
                 This is a practice payment, so there is no real exchange to contact. You can still
@@ -66,7 +73,12 @@ export function PaymentAnswer({
   );
 }
 
-function headline({ verdict, recipient, amount }: CheckedPayment): string {
+/** "Binance", not the directory's "Binance Deposits". */
+const nameOf = ({ recipient }: CheckedPayment) =>
+  findGuide(recipient?.domain)?.name ?? recipient?.name ?? "The recipient";
+
+function headline(payment: CheckedPayment): string {
+  const { verdict, recipient, amount } = payment;
   switch (verdict) {
     case "missing_memo":
       return amount === null
@@ -74,6 +86,8 @@ function headline({ verdict, recipient, amount }: CheckedPayment): string {
         : "Your money arrived, but the memo is missing";
     case "memo_present":
       return "The memo is there";
+    case "internal_transfer":
+      return `This is ${nameOf(payment)} moving its own money`;
     case "unknown_address":
       return isFlagged(recipient)
         ? "This address has been reported as unsafe"
@@ -81,12 +95,16 @@ function headline({ verdict, recipient, amount }: CheckedPayment): string {
   }
 }
 
-function explanation({ verdict, recipient }: CheckedPayment): string {
+function explanation(payment: CheckedPayment): string {
+  const { verdict, recipient } = payment;
+  const name = nameOf(payment);
   switch (verdict) {
     case "missing_memo":
-      return `${recipient?.name} received this payment, but cannot tell that it is yours.`;
+      return `${name} received this payment, but without a memo it may not know that it is yours.`;
     case "memo_present":
-      return `Check that it matches the memo ${recipient?.name} gave you, character for character. If it matches and your balance has not changed, contact ${recipient?.name} with the transaction hash.`;
+      return `Check that it matches the memo ${name} gave you, character for character. If it matches and your balance has not changed, contact ${name} with the transaction hash.`;
+    case "internal_transfer":
+      return "The same exchange owns both addresses, so this is not a customer’s deposit and needs no memo. If you are looking for your own payment, copy the hash from your wallet’s history instead.";
     case "unknown_address":
       return isFlagged(recipient)
         ? "The public address directory lists it as malicious. We cannot help with this payment. Do not send anything more to it."

@@ -20,7 +20,12 @@ export interface Memo {
   value: string;
 }
 
-export type PaymentVerdict = "missing_memo" | "memo_present" | "unknown_address";
+export type PaymentVerdict =
+  | "missing_memo"
+  | "memo_present"
+  /** An exchange moving money between its own addresses. No customer is involved. */
+  | "internal_transfer"
+  | "unknown_address";
 
 export interface CheckedPayment extends Payment {
   verdict: PaymentVerdict;

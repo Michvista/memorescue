@@ -23,6 +23,7 @@ const payment = {
 };
 const directory: Record<string, unknown> = {
   [EXCHANGE]: { name: "Binance", domain: "binance.com", tags: ["exchange", "memo-required"] },
+  GSWEEP: { name: "Binance Deposits", domain: "binance.com", tags: ["exchange"] },
   GOTHEREXCHANGE: { name: "Kraken", domain: "kraken.com", tags: ["exchange"] },
 };
 
@@ -102,6 +103,11 @@ describe("cases that are easy to get wrong", () => {
   test("a payment sent from another exchange is marked", async () => {
     serve({ operations: [{ ...payment, from: "GOTHEREXCHANGE" }] });
     expect((await onlyPayment()).sentFromExchange).toBe(true);
+  });
+
+  test("an exchange sweeping its own deposits is not a missing memo", async () => {
+    serve({ operations: [{ ...payment, from: "GSWEEP" }] });
+    expect((await onlyPayment()).verdict).toBe("internal_transfer");
   });
 
   test("shows only exchange payments, keeping their positions", async () => {

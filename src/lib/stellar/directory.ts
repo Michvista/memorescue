@@ -16,8 +16,8 @@ export async function lookUpAddress(
 ): Promise<DirectoryEntry | null> {
   // The directory only covers the main network.
   if (network === "testnet") {
-    return PRACTICE_EXCHANGE_ADDRESS && address === PRACTICE_EXCHANGE_ADDRESS
-      ? { name: "Practice Exchange", tags: ["exchange"] }
+    return address === PRACTICE_EXCHANGE_ADDRESS
+      ? { name: "Practice Exchange", tags: ["exchange", "memo-required"] }
       : null;
   }
 
@@ -35,7 +35,15 @@ export const isExchange = (entry: DirectoryEntry | null) =>
 
 /** Exchanges, plus other shared accounts that ask for a memo. */
 export const needsMemo = (entry: DirectoryEntry | null) =>
-  isExchange(entry) || (entry?.tags.includes("memo-required") ?? false);
+  isExchange(entry) || isDepositAddress(entry);
+
+/** False for an exchange's other addresses, which customers are not normally given. */
+export const isDepositAddress = (entry: DirectoryEntry | null) =>
+  entry?.tags.includes("memo-required") ?? false;
+
+/** Exchanges sweep deposits between their own addresses, always without a memo. */
+export const isSameExchange = (a: DirectoryEntry | null, b: DirectoryEntry | null) =>
+  isExchange(a) && isExchange(b) && a?.domain !== undefined && a.domain === b?.domain;
 
 export const isFlagged = (entry: DirectoryEntry | null) =>
   entry?.tags.some((tag) => tag === "malicious" || tag === "unsafe") ?? false;
