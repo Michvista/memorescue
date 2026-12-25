@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CONTRACT_ID, FRIENDBOT_URL } from "@/config";
+import { FRIENDBOT_URL } from "@/config";
 import type { ClaimSubject } from "@/lib/claim/file";
 import { connectWallet, requireTestNetwork, signForTestNetwork, WalletError } from "@/lib/claim/wallet";
 import { shorten } from "@/lib/format";
@@ -37,14 +37,6 @@ export function SignClaim({
           hold the key to. Your claim file is still useful: send it with the proof from the exchange
           or service you paid from.
         </p>
-      </Section>
-    );
-  }
-
-  if (!CONTRACT_ID) {
-    return (
-      <Section>
-        <p>Signing is not switched on for this copy of Memo Rescue. Your claim file works without it.</p>
       </Section>
     );
   }

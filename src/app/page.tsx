@@ -19,7 +19,7 @@ export default function HomePage() {
           {known.length > 0 && (
             <section aria-labelledby="examples">
               <h2 id="examples" className="small-heading">
-                Or look at a real one
+                Or look at a real payment
               </h2>
               <ul className="examples">
                 {known.map(({ hash, label }) => (

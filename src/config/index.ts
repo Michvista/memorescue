@@ -18,9 +18,12 @@ export const TESTNET_PASSPHRASE = "Test SDF Network ; September 2015";
 
 export const FRIENDBOT_URL = "https://friendbot.stellar.org";
 
-/** Empty until the contract is deployed. The UI turns signing off when it is. */
-export const CONTRACT_ID = process.env.NEXT_PUBLIC_CONTRACT_ID ?? "";
+/** The claim contract on the test network. It has no owner and cannot be changed. */
+export const CONTRACT_ID =
+  process.env.NEXT_PUBLIC_CONTRACT_ID ??
+  "CCE6FQHNAGKYZQLTOP7ETFHU2SPNRPBQSALGAWOA527GY6DQ76QRKM7J";
 
 /** A test network account that stands in for an exchange, so anyone can try a claim. */
 export const PRACTICE_EXCHANGE_ADDRESS =
-  process.env.NEXT_PUBLIC_PRACTICE_EXCHANGE_ADDRESS ?? "";
+  process.env.NEXT_PUBLIC_PRACTICE_EXCHANGE_ADDRESS ??
+  "GDGF2737YCCNI456OHJYE3SXRGWKEI2Q2WRDMXJYJYJZ2KQ2JKTS3JR2";

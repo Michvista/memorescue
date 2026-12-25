@@ -20,7 +20,7 @@ npm install
 npm run dev
 ```
 
-Lookups and claim files work with no setup. Signing needs the contract, below.
+It works with no setup. Settings you can change are in `.env.example`.
 
 ```shell
 npm test             # lookup rules, claim file, exchange data
@@ -28,21 +28,30 @@ npm run lint
 npm run typecheck
 ```
 
-## Turn on signing (test network)
+## Try a claim without real money
 
-Needs Rust 1.91 or newer and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30 or
-newer.
+1. Install the [Varial](https://developers.stellar.org/docs/build/guides/freighter) wallet, which used to be called Freighter, and switch
+   it to Test Net.
+2. Send a few test XLM, with no memo, to the practice exchange:
+   `GDGF2737YCCNI456OHJYE3SXRGWKEI2Q2WRDMXJYJYJZ2KQ2JKTS3JR2`
+3. Paste that transaction's hash into Memo Rescue, make the claim file, and sign.
+
+## Contract
+
+On Stellar's **test network**:
+[`CCE6FQHNAGKYZQLTOP7ETFHU2SPNRPBQSALGAWOA527GY6DQ76QRKM7J`](https://stellar.expert/explorer/testnet/contract/CCE6FQHNAGKYZQLTOP7ETFHU2SPNRPBQSALGAWOA527GY6DQ76QRKM7J)
+
+It has two functions, `file` and `get`, and no owner. The test network is wiped from time to time, and
+the contract must be deployed again when that happens.
+
+To deploy your own you need Rust 1.91 or newer and the
+[Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30 or newer:
 
 ```shell
 rustup target add wasm32v1-none
 (cd contracts/memo-rescue && cargo test)
-./scripts/setup-testnet.sh
+./scripts/setup-testnet.sh    # prints the two values for .env.local
 ```
-
-The script prints two values. Put them in `.env.local` (see `.env.example`) and restart.
-
-To try a claim without real money, switch the Varial wallet (formerly Freighter) to Test Net, send a
-few test XLM to the practice exchange address with no memo, and paste that transaction's hash.
 
 ## How it works
 
@@ -72,7 +81,17 @@ Decisions worth knowing:
   page reads the payment and checks that the same wallet sent it.
 - **The hash covers the exact bytes of the saved file,** so anyone can check it with `sha256sum`. A
   random salt stops people guessing the details.
+- **Exchanges sweep deposits between their own addresses without a memo.** If one exchange owns both
+  sides, the app says so and does not call it a lost deposit.
 - **Muxed (M...) addresses already carry a customer number,** so they do not count as a missing memo.
+
+## How often it happens
+
+`node scripts/measure-missing-memos.mjs` counts recent deposits of at least 20 XLM or 5 USDC to
+Coinbase's listed deposit addresses. On 25 December 2026, 83 of 4,702 had no memo: 43 from unlisted
+addresses, 37 from other exchanges, and 3 from Coinbase itself. The home page uses a separate, larger
+sample. Neither is a count of lost money: some senders look like businesses, and the network does not
+show who was refunded.
 
 ## Adding an exchange
 

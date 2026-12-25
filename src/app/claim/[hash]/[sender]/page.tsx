@@ -22,7 +22,7 @@ export default async function ClaimPage({
 }) {
   const { hash: rawHash, sender } = await params;
   const hash = parseTransactionHash(rawHash);
-  if (!hash || !StrKey.isValidEd25519PublicKey(sender) || !CONTRACT_ID) notFound();
+  if (!hash || !StrKey.isValidEd25519PublicKey(sender)) notFound();
 
   let result, claim;
   try {
@@ -94,7 +94,7 @@ export default async function ClaimPage({
             memo={result.memo}
             muxedId={payment.muxedId}
             network={result.network}
-            memoNeeded={payment.verdict !== "unknown_address"}
+            memoNeeded={payment.verdict === "missing_memo"}
           />
         ))}
 

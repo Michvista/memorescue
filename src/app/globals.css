@@ -247,7 +247,7 @@ textarea {
 }
 
 input[type="file"] {
-  max-width: 100%;
+  width: 100%;
   font: inherit;
 }
 
@@ -432,6 +432,12 @@ input[type="file"] {
   max-width: 58rem;
 }
 
+.answer > *,
+.file-check > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .answer + .answer {
   margin-top: 4rem;
 }
@@ -560,6 +566,7 @@ input[type="file"] {
 .sign,
 .file-check {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   margin-top: 1.75rem;
 }
