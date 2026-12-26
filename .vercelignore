@@ -1,0 +1,6 @@
+submission
+node_modules
+.next
+contracts/memo-rescue/target
+.env*
+!.env.example
